@@ -10,6 +10,8 @@ from app.database import engine, init_db
 from app.routers import (
     auth,
     dashboard,
+    daily_checkins,
+    daily_shares,
     interactions,
     goals,
     groups,
@@ -18,6 +20,7 @@ from app.routers import (
     pages,
     party_invitations,
     sports_checkins,
+    todos,
     uploads,
     users,
 )
@@ -62,6 +65,8 @@ def create_app() -> FastAPI:
 
     app.include_router(auth.router)
     app.include_router(dashboard.router)
+    app.include_router(daily_checkins.router)
+    app.include_router(daily_shares.router)
     app.include_router(interactions.router)
     app.include_router(users.router)
     app.include_router(knowledge_bases.router)
@@ -72,6 +77,7 @@ def create_app() -> FastAPI:
     app.include_router(goals.router)
     app.include_router(sports_checkins.router)
     app.include_router(party_invitations.router)
+    app.include_router(todos.router)
     app.mount("/uploads/images", StaticFiles(directory=settings.upload_dir), name="uploads")
     app.mount("/uploads/files", StaticFiles(directory=settings.file_upload_dir), name="files")
 
