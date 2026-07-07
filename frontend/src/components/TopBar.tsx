@@ -1,8 +1,20 @@
-import { BookOpenText, CalendarDays, Dumbbell, LogOut, PartyPopper, Shield, TableProperties } from "lucide-react";
+import {
+  BookOpenText,
+  CalendarCheck,
+  CalendarDays,
+  Dumbbell,
+  Home,
+  LogOut,
+  MessageSquareText,
+  PartyPopper,
+  Shield,
+  TableProperties,
+  UserRound,
+} from "lucide-react";
 
 import type { User } from "../api/types";
 
-type AppView = "workspace" | "goals" | "sports" | "parties" | "users";
+type AppView = "dashboard" | "workspace" | "goals" | "sports" | "parties" | "checkins" | "shares" | "personal" | "users";
 
 interface TopBarProps {
   activeView: AppView;
@@ -39,6 +51,14 @@ export default function TopBar({
 
       <nav className="topbar__nav" aria-label="主导航">
         <button
+          className={`toolbar-button${activeView === "dashboard" ? " is-active" : ""}`}
+          type="button"
+          onClick={() => onNavigate("dashboard")}
+        >
+          <Home size={16} />
+          <span>首页看板</span>
+        </button>
+        <button
           className={`toolbar-button${activeView === "workspace" ? " is-active" : ""}`}
           type="button"
           onClick={() => onNavigate("workspace")}
@@ -69,6 +89,30 @@ export default function TopBar({
         >
           <PartyPopper size={16} />
           <span>聚会邀请</span>
+        </button>
+        <button
+          className={`toolbar-button${activeView === "checkins" ? " is-active" : ""}`}
+          type="button"
+          onClick={() => onNavigate("checkins")}
+        >
+          <CalendarCheck size={16} />
+          <span>签到</span>
+        </button>
+        <button
+          className={`toolbar-button${activeView === "shares" ? " is-active" : ""}`}
+          type="button"
+          onClick={() => onNavigate("shares")}
+        >
+          <MessageSquareText size={16} />
+          <span>日常分享</span>
+        </button>
+        <button
+          className={`toolbar-button${activeView === "personal" ? " is-active" : ""}`}
+          type="button"
+          onClick={() => onNavigate("personal")}
+        >
+          <UserRound size={16} />
+          <span>个人</span>
         </button>
         {isAdmin ? (
           <button

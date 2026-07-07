@@ -11,7 +11,7 @@ import WorkspacePage from "./pages/WorkspacePage";
 import type { LoginRequest, LoginResponse, User } from "./api/types";
 
 type SessionState = "booting" | "logged_out" | "ready";
-type AppView = "workspace" | "goals" | "sports" | "parties" | "users";
+type AppView = "dashboard" | "workspace" | "goals" | "sports" | "parties" | "checkins" | "shares" | "personal" | "users";
 
 export default function App() {
   const [sessionState, setSessionState] = useState<SessionState>("booting");
@@ -121,12 +121,20 @@ export default function App() {
         onNavigate={handleNavigate}
       />
       <main className={`workspace-main${activeView === "workspace" ? " workspace-main--document" : ""}`}>
-        {activeView === "goals" ? (
+        {activeView === "dashboard" ? (
+          <div className="page"><section className="page-header"><h2>首页看板</h2></section></div>
+        ) : activeView === "goals" ? (
           <GoalsPage currentUser={currentUser} />
         ) : activeView === "sports" ? (
           <SportsCheckinsPage currentUser={currentUser} />
         ) : activeView === "parties" ? (
           <PartyInvitationsPage currentUser={currentUser} />
+        ) : activeView === "checkins" ? (
+          <div className="page"><section className="page-header"><h2>签到</h2></section></div>
+        ) : activeView === "shares" ? (
+          <div className="page"><section className="page-header"><h2>日常分享</h2></section></div>
+        ) : activeView === "personal" ? (
+          <div className="page"><section className="page-header"><h2>个人</h2></section></div>
         ) : activeView === "users" && currentUser.role === "admin" ? (
           <UserAdminPage currentUser={currentUser} onCurrentUserChange={handleCurrentUserChange} />
         ) : (

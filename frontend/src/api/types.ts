@@ -4,6 +4,7 @@ export interface User {
   id: number;
   username: string;
   display_name: string;
+  avatar_url?: string | null;
   role: UserRole;
   is_active: boolean;
   created_at: string;
@@ -21,6 +22,12 @@ export interface LoginResponse {
   user: User;
 }
 
+export interface RegisterRequest {
+  username: string;
+  display_name: string;
+  password: string;
+}
+
 export interface CreateUserRequest {
   username: string;
   display_name: string;
@@ -30,8 +37,14 @@ export interface CreateUserRequest {
 
 export interface UpdateUserRequest {
   display_name?: string;
+  avatar_url?: string | null;
   role?: UserRole;
   is_active?: boolean;
+}
+
+export interface UpdateProfileRequest {
+  display_name?: string;
+  avatar_url?: string | null;
 }
 
 export interface ResetPasswordRequest {
@@ -102,6 +115,7 @@ export interface Page extends Note {
   cover_url: string | null;
   source_group_id: number | null;
   archived_at: string | null;
+  view_count: number;
 }
 
 export interface PageTreeNode extends Page {
@@ -225,6 +239,52 @@ export interface SportsCheckin {
   updated_at: string;
 }
 
+export type InteractionTargetType = "page" | "sports_checkin" | "daily_share";
+
+export interface InteractionComment {
+  id: number;
+  target_type: InteractionTargetType;
+  target_id: number;
+  body: string;
+  created_by: number;
+  author_name: string;
+  author_avatar_url?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface InteractionSummary {
+  target_type: InteractionTargetType;
+  target_id: number;
+  like_count: number;
+  comment_count: number;
+  liked_by_me: boolean;
+  comments: InteractionComment[];
+}
+
+export interface InteractionLikeRequest {
+  liked: boolean;
+}
+
+export interface InteractionCommentRequest {
+  body: string;
+}
+
+export interface DashboardPageRank {
+  page_id: number;
+  knowledge_base_id: number;
+  title: string;
+  view_count: number;
+  like_count: number;
+  comment_count: number;
+  updated_at: string;
+}
+
+export interface DashboardData {
+  top_by_views: DashboardPageRank[];
+  top_by_likes: DashboardPageRank[];
+}
+
 export interface CreateSportsCheckinRequest {
   member_name: string;
   sport_type: SportType;
@@ -254,10 +314,21 @@ export interface PartyInvitation {
   host_name: string;
   status: PartyInvitationStatus;
   description: string;
+  participant_count: number;
+  is_confirmed_by_me: boolean;
+  participants: PartyParticipant[];
   created_by: number;
   updated_by: number;
   created_at: string;
   updated_at: string;
+}
+
+export interface PartyParticipant {
+  id: number;
+  user_id: number;
+  display_name: string;
+  avatar_url?: string | null;
+  confirmed_at: string;
 }
 
 export interface CreatePartyInvitationRequest {
@@ -276,4 +347,71 @@ export interface UpdatePartyInvitationRequest {
   host_name?: string;
   status?: PartyInvitationStatus;
   description?: string;
+}
+
+export interface Todo {
+  id: number;
+  title: string;
+  is_completed: boolean;
+  due_date: string | null;
+  created_by: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreateTodoRequest {
+  title: string;
+  due_date?: string | null;
+}
+
+export interface UpdateTodoRequest {
+  title?: string;
+  due_date?: string | null;
+  is_completed?: boolean;
+}
+
+export interface DailyCheckin {
+  id: number;
+  user_id: number;
+  checkin_date: string;
+  note: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DailyCheckinStatus {
+  today: string;
+  checked_today: boolean;
+  current_streak: number;
+  total_count: number;
+  recent_checkins: DailyCheckin[];
+}
+
+export interface CreateDailyCheckinRequest {
+  note?: string;
+}
+
+export interface DailyShare {
+  id: number;
+  content: string;
+  mood: string;
+  created_by: number;
+  updated_by: number;
+  author_name: string;
+  author_avatar_url?: string | null;
+  like_count: number;
+  comment_count: number;
+  liked_by_me: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreateDailyShareRequest {
+  content: string;
+  mood?: string;
+}
+
+export interface UpdateDailyShareRequest {
+  content?: string;
+  mood?: string;
 }
