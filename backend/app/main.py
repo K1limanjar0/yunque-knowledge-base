@@ -9,6 +9,7 @@ from app.config import get_settings
 from app.database import engine, init_db
 from app.routers import (
     auth,
+    dashboard,
     interactions,
     goals,
     groups,
@@ -60,6 +61,7 @@ def create_app() -> FastAPI:
         return {"status": "ok"}
 
     app.include_router(auth.router)
+    app.include_router(dashboard.router)
     app.include_router(interactions.router)
     app.include_router(users.router)
     app.include_router(knowledge_bases.router)

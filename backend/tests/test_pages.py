@@ -80,6 +80,24 @@ def test_create_root_page_and_child_page(client: TestClient) -> None:
     assert child.json()["parent_note_id"] == root.json()["id"]
 
 
+def test_get_page_increments_view_count(client: TestClient) -> None:
+    headers = auth_headers(client)
+    kb = client.post("/api/knowledge-bases", headers=headers, json={"name": "浏览测试"}).json()
+    page = client.post(
+        "/api/pages",
+        headers=headers,
+        json={"knowledge_base_id": kb["id"], "title": "浏览计数页面"},
+    ).json()
+
+    first = client.get(f"/api/pages/{page['id']}", headers=headers)
+    second = client.get(f"/api/pages/{page['id']}", headers=headers)
+
+    assert first.status_code == 200
+    assert first.json()["view_count"] == 1
+    assert second.status_code == 200
+    assert second.json()["view_count"] == 2
+
+
 def test_move_page_rejects_descendant_target(client: TestClient) -> None:
     headers = auth_headers(client)
     kb = client.post("/api/knowledge-bases", headers=headers, json={"name": "研发"}).json()

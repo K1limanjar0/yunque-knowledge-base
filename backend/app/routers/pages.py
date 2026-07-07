@@ -222,7 +222,12 @@ def get_page(
     _: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ) -> Note:
-    return get_page_or_404(session, page_id)
+    page = get_page_or_404(session, page_id)
+    page.view_count += 1
+    session.add(page)
+    session.commit()
+    session.refresh(page)
+    return page
 
 
 @router.patch("/{page_id}", response_model=PageRead)
