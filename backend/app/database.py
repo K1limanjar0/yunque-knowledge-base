@@ -65,10 +65,38 @@ def ensure_attachment_original_filename_column() -> None:
         connection.execute(text("ALTER TABLE attachment ADD COLUMN original_filename VARCHAR(255)"))
 
 
+def ensure_user_profile_columns() -> None:
+    inspector = inspect(engine)
+    if "user" not in inspector.get_table_names():
+        return
+
+    existing = {column["name"] for column in inspector.get_columns("user")}
+    if "avatar_url" in existing:
+        return
+
+    with engine.begin() as connection:
+        connection.execute(text("ALTER TABLE user ADD COLUMN avatar_url VARCHAR(500)"))
+
+
+def ensure_note_engagement_columns() -> None:
+    inspector = inspect(engine)
+    if "note" not in inspector.get_table_names():
+        return
+
+    existing = {column["name"] for column in inspector.get_columns("note")}
+    if "view_count" in existing:
+        return
+
+    with engine.begin() as connection:
+        connection.execute(text("ALTER TABLE note ADD COLUMN view_count INTEGER NOT NULL DEFAULT 0"))
+
+
 def init_db() -> None:
     SQLModel.metadata.create_all(engine)
+    ensure_user_profile_columns()
     ensure_knowledge_base_archive_column()
     ensure_note_tree_columns()
+    ensure_note_engagement_columns()
     ensure_attachment_original_filename_column()
 
 
