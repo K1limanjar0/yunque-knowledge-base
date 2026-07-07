@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import type { KnowledgeBase, Page, User } from "../api/types";
 import CommandPalette from "../components/CommandPalette";
+import InteractionPanel from "../components/InteractionPanel";
 import PageBreadcrumbs from "../components/PageBreadcrumbs";
 import PageHeaderActions from "../components/PageHeaderActions";
 import PageOutlinePanel from "../components/PageOutlinePanel";
@@ -14,9 +15,11 @@ import { findPagePath, flattenPageTree, isDescendantPage } from "../utils/pageTr
 
 interface WorkspacePageProps {
   currentUser: User;
+  requestedPageId?: number | null;
+  onRequestedPageConsumed?: () => void;
 }
 
-export default function WorkspacePage({ currentUser }: WorkspacePageProps) {
+export default function WorkspacePage({ currentUser, requestedPageId = null, onRequestedPageConsumed }: WorkspacePageProps) {
   const pageTree = usePageTree();
   const [selectedPageId, setSelectedPageId] = useState<number | null>(null);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
@@ -32,13 +35,19 @@ export default function WorkspacePage({ currentUser }: WorkspacePageProps) {
   );
 
   useEffect(() => {
+    if (requestedPageId !== null) {
+      setSelectedPageId(requestedPageId);
+      onRequestedPageConsumed?.();
+      return;
+    }
+
     if (selectedPageId !== null && flatPages.some((page) => page.id === selectedPageId)) {
       return;
     }
 
     const recentPage = pageTree.recentPages.find((page) => flatPages.some((item) => item.id === page.id));
     setSelectedPageId(recentPage?.id ?? flatPages[0]?.id ?? null);
-  }, [flatPages, pageTree.recentPages, selectedPageId]);
+  }, [flatPages, onRequestedPageConsumed, pageTree.recentPages, requestedPageId, selectedPageId]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -244,6 +253,7 @@ export default function WorkspacePage({ currentUser }: WorkspacePageProps) {
           onTitleChange={draft.setDraftTitle}
           onContentChange={draft.setDraftContent}
         />
+        <InteractionPanel targetType="page" targetId={draft.page.id} />
       </article>
     );
   };

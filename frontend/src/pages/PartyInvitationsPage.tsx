@@ -1,4 +1,4 @@
-import { LoaderCircle, MapPin, Pencil, Plus, RefreshCw, Trash2, X } from "lucide-react";
+import { CheckCircle2, LoaderCircle, MapPin, Pencil, Plus, RefreshCw, Trash2, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import { api } from "../api/client";
@@ -137,6 +137,26 @@ export default function PartyInvitationsPage({ currentUser }: PartyInvitationsPa
     }
   };
 
+  const handleConfirm = async (record: PartyInvitation) => {
+    setMessage(null);
+    try {
+      const updated = await api<PartyInvitation>(`/api/party-invitations/${record.id}/confirm`, { method: "POST" });
+      setRecords((current) => current.map((item) => (item.id === updated.id ? updated : item)));
+    } catch (error) {
+      setMessage(getErrorMessage(error));
+    }
+  };
+
+  const handleCancelConfirm = async (record: PartyInvitation) => {
+    setMessage(null);
+    try {
+      const updated = await api<PartyInvitation>(`/api/party-invitations/${record.id}/confirm`, { method: "DELETE" });
+      setRecords((current) => current.map((item) => (item.id === updated.id ? updated : item)));
+    } catch (error) {
+      setMessage(getErrorMessage(error));
+    }
+  };
+
   const handleDelete = async (record: PartyInvitation) => {
     if (!window.confirm(`确定删除聚会“${record.title}”吗？`)) {
       return;
@@ -172,47 +192,26 @@ export default function PartyInvitationsPage({ currentUser }: PartyInvitationsPa
         <div className="goal-form__row goal-form__row--primary">
           <label>
             <span className="eyebrow">标题</span>
-            <input
-              value={form.title}
-              onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))}
-              maxLength={200}
-              placeholder="例如：周五桌游局"
-            />
+            <input value={form.title} onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))} maxLength={200} />
           </label>
           <label>
             <span className="eyebrow">地点</span>
-            <input
-              value={form.location}
-              onChange={(event) => setForm((current) => ({ ...current, location: event.target.value }))}
-              maxLength={200}
-              placeholder="地点或会议室"
-            />
+            <input value={form.location} onChange={(event) => setForm((current) => ({ ...current, location: event.target.value }))} maxLength={200} />
           </label>
         </div>
 
         <div className="goal-form__row">
           <label>
             <span className="eyebrow">时间</span>
-            <input
-              type="datetime-local"
-              value={form.party_time}
-              onChange={(event) => setForm((current) => ({ ...current, party_time: event.target.value }))}
-            />
+            <input type="datetime-local" value={form.party_time} onChange={(event) => setForm((current) => ({ ...current, party_time: event.target.value }))} />
           </label>
           <label>
             <span className="eyebrow">发起人</span>
-            <input
-              value={form.host_name}
-              onChange={(event) => setForm((current) => ({ ...current, host_name: event.target.value }))}
-              maxLength={80}
-            />
+            <input value={form.host_name} onChange={(event) => setForm((current) => ({ ...current, host_name: event.target.value }))} maxLength={80} />
           </label>
           <label>
             <span className="eyebrow">状态</span>
-            <select
-              value={form.status}
-              onChange={(event) => setForm((current) => ({ ...current, status: event.target.value as PartyInvitationStatus }))}
-            >
+            <select value={form.status} onChange={(event) => setForm((current) => ({ ...current, status: event.target.value as PartyInvitationStatus }))}>
               <option value="planning">筹备中</option>
               <option value="confirmed">已确认</option>
               <option value="finished">已结束</option>
@@ -221,11 +220,7 @@ export default function PartyInvitationsPage({ currentUser }: PartyInvitationsPa
           </label>
           <label>
             <span className="eyebrow">说明</span>
-            <input
-              value={form.description}
-              onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))}
-              placeholder="补充邀请说明"
-            />
+            <input value={form.description} onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} />
           </label>
         </div>
 
@@ -275,9 +270,25 @@ export default function PartyInvitationsPage({ currentUser }: PartyInvitationsPa
                   <div className="goal-row__meta">
                     <span>{record.host_name || "未指定发起人"}</span>
                     <span>{record.description || "暂无说明"}</span>
+                    <span>{record.participant_count} 人确认参加</span>
                   </div>
+                  {record.participants.length > 0 ? (
+                    <div className="participant-list">
+                      {record.participants.map((participant) => (
+                        <span key={participant.id}>{participant.display_name}</span>
+                      ))}
+                    </div>
+                  ) : null}
                 </div>
                 <div className="goal-row__actions">
+                  <button
+                    className={record.is_confirmed_by_me ? "secondary-button" : "primary-button"}
+                    type="button"
+                    onClick={() => void (record.is_confirmed_by_me ? handleCancelConfirm(record) : handleConfirm(record))}
+                  >
+                    <CheckCircle2 size={15} />
+                    <span>{record.is_confirmed_by_me ? "取消参加" : "确认参加"}</span>
+                  </button>
                   <button className="icon-button" type="button" onClick={() => { setEditingId(record.id); setForm(toFormState(record)); }} title="编辑">
                     <Pencil size={15} />
                   </button>

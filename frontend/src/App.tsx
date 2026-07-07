@@ -2,6 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 
 import { api, getAuthToken, setAuthToken } from "./api/client";
 import TopBar from "./components/TopBar";
+import DashboardPage from "./pages/DashboardPage";
+import DailyCheckinsPage from "./pages/DailyCheckinsPage";
+import DailySharesPage from "./pages/DailySharesPage";
 import GoalsPage from "./pages/GoalsPage";
 import LoginPage from "./pages/LoginPage";
 import PartyInvitationsPage from "./pages/PartyInvitationsPage";
@@ -18,6 +21,7 @@ export default function App() {
   const [sessionState, setSessionState] = useState<SessionState>("booting");
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [activeView, setActiveView] = useState<AppView>("workspace");
+  const [requestedPageId, setRequestedPageId] = useState<number | null>(null);
   const [sessionNotice, setSessionNotice] = useState<string | null>(null);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
@@ -101,6 +105,11 @@ export default function App() {
     setActiveView(view);
   };
 
+  const openDashboardPage = (pageId: number) => {
+    setRequestedPageId(pageId);
+    setActiveView("workspace");
+  };
+
   if (sessionState === "booting") {
     return (
       <div className="auth-shell">
@@ -134,7 +143,7 @@ export default function App() {
       />
       <main className={`workspace-main${activeView === "workspace" ? " workspace-main--document" : ""}`}>
         {activeView === "dashboard" ? (
-          <div className="page"><section className="page-header"><h2>首页看板</h2></section></div>
+          <DashboardPage onOpenPage={openDashboardPage} />
         ) : activeView === "goals" ? (
           <GoalsPage currentUser={currentUser} />
         ) : activeView === "sports" ? (
@@ -142,15 +151,15 @@ export default function App() {
         ) : activeView === "parties" ? (
           <PartyInvitationsPage currentUser={currentUser} />
         ) : activeView === "checkins" ? (
-          <div className="page"><section className="page-header"><h2>签到</h2></section></div>
+          <DailyCheckinsPage />
         ) : activeView === "shares" ? (
-          <div className="page"><section className="page-header"><h2>日常分享</h2></section></div>
+          <DailySharesPage currentUser={currentUser} />
         ) : activeView === "personal" ? (
           <PersonalPage currentUser={currentUser} onCurrentUserChange={handleCurrentUserChange} />
         ) : activeView === "users" && currentUser.role === "admin" ? (
           <UserAdminPage currentUser={currentUser} onCurrentUserChange={handleCurrentUserChange} />
         ) : (
-          <WorkspacePage currentUser={currentUser} />
+          <WorkspacePage currentUser={currentUser} requestedPageId={requestedPageId} onRequestedPageConsumed={() => setRequestedPageId(null)} />
         )}
       </main>
     </div>

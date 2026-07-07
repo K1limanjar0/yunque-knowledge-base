@@ -126,3 +126,6 @@ def test_sports_checkin_target_can_receive_interactions(client: TestClient) -> N
     assert liked.status_code == 200
     assert liked.json()["target_type"] == "sports_checkin"
     assert liked.json()["like_count"] == 1
+
+    cleanup = client.delete(f"/api/sports-checkins/{created['id']}", headers=headers)
+    assert cleanup.status_code == 204

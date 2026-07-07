@@ -2193,3 +2193,241 @@ dd {
     grid-template-columns: 1fr;
   }
 }
+
+.dashboard-grid,
+.checkin-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.dashboard-panel,
+.checkin-card,
+.checkin-history,
+.share-form,
+.share-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dashboard-rank-list,
+.checkin-history__list,
+.share-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dashboard-rank-row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  border: 1px solid var(--yq-border-light);
+  border-radius: 8px;
+  background: var(--yq-bg-surface);
+  padding: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dashboard-rank-row:hover {
+  background: var(--yq-bg-hover);
+}
+
+.dashboard-rank-row__index {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--yq-bg-secondary);
+  font-weight: 800;
+}
+
+.dashboard-rank-row__main,
+.dashboard-rank-row__stats,
+.share-card__author,
+.interaction-comment__meta,
+.checkin-stats {
+  display: flex;
+  gap: 8px;
+}
+
+.dashboard-rank-row__main,
+.share-card__author > div {
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dashboard-rank-row__main strong,
+.share-card__content {
+  overflow-wrap: anywhere;
+}
+
+.dashboard-rank-row__main span,
+.dashboard-rank-row__stats,
+.share-card__author span,
+.share-card__summary,
+.checkin-history__row small {
+  color: var(--yq-text-secondary);
+  font-size: 0.84rem;
+}
+
+.dashboard-rank-row__stats,
+.checkin-stats {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.checkin-card textarea,
+.share-form textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.checkin-history__row {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--yq-border-light);
+}
+
+.share-form__row,
+.share-card__header,
+.share-card__summary,
+.interaction-panel__toolbar,
+.interaction-panel__comment-form,
+.participant-list {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.share-form__row input,
+.interaction-panel__comment-form input {
+  flex: 1;
+  min-width: 0;
+}
+
+.share-card__header {
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.share-card__content {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.interaction-panel {
+  margin-top: 18px;
+  padding: 14px;
+  border: 1px solid var(--yq-border-light);
+  border-radius: 8px;
+  background: var(--yq-bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.interaction-panel--compact {
+  grid-column: 1 / -1;
+  margin-top: 10px;
+  padding: 12px;
+}
+
+.interaction-panel__toolbar {
+  justify-content: flex-start;
+}
+
+.interaction-panel__count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--yq-text-secondary);
+  font-size: 0.9rem;
+}
+
+.interaction-comments {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.interaction-comment {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 10px;
+}
+
+.interaction-comment__avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--yq-bg-secondary);
+  color: var(--yq-text-secondary);
+  font-weight: 800;
+  flex: 0 0 auto;
+}
+
+.interaction-comment__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.interaction-comment__meta {
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.interaction-comment p {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.participant-list {
+  flex-wrap: wrap;
+}
+
+.participant-list span,
+.status-pill {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--yq-bg-secondary);
+  color: var(--yq-text-secondary);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .dashboard-grid,
+  .checkin-grid,
+  .dashboard-rank-row,
+  .checkin-history__row {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-rank-row__stats {
+    justify-content: flex-start;
+  }
+
+  .share-card__header,
+  .share-form__row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .share-form__row input,
+  .share-form__row button {
+    width: 100%;
+  }
+}

@@ -2,6 +2,7 @@ import { Dumbbell, LoaderCircle, Pencil, Plus, RefreshCw, Trash2, X } from "luci
 import { useEffect, useMemo, useState } from "react";
 
 import { api } from "../api/client";
+import InteractionPanel from "../components/InteractionPanel";
 import type {
   CreateSportsCheckinRequest,
   SportsCheckin,
@@ -291,6 +292,7 @@ export default function SportsCheckinsPage({ currentUser }: SportsCheckinsPagePr
                     <Trash2 size={15} />
                   </button>
                 </div>
+                <InteractionPanel targetType="sports_checkin" targetId={record.id} compact />
               </article>
             ))}
           </div>
