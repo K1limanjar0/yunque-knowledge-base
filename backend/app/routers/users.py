@@ -5,8 +5,8 @@ from sqlmodel import Session, select
 
 from app.database import get_session
 from app.models import User, UserRole
-from app.schemas import PasswordReset, UserCreate, UserRead, UserUpdate
-from app.security import hash_password, require_admin
+from app.schemas import PasswordReset, UserCreate, UserProfileUpdate, UserRead, UserUpdate
+from app.security import get_current_user, hash_password, require_admin
 
 router = APIRouter(prefix="/api/users", tags=["users"])
 
@@ -62,6 +62,24 @@ def create_user(
     session.commit()
     session.refresh(user)
     return user
+
+
+@router.patch("/me", response_model=UserRead)
+def update_current_user_profile(
+    payload: UserProfileUpdate,
+    current_user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
+) -> User:
+    updates = payload.model_dump(exclude_unset=True)
+    for key, value in updates.items():
+        if isinstance(value, str):
+            value = value.strip()
+        setattr(current_user, key, value)
+    current_user.updated_at = datetime.now(timezone.utc)
+    session.add(current_user)
+    session.commit()
+    session.refresh(current_user)
+    return current_user
 
 
 @router.patch("/{user_id}", response_model=UserRead)

@@ -86,6 +86,46 @@ def test_member_cannot_list_users(client: TestClient) -> None:
     assert response.status_code == 403
 
 
+def test_current_user_can_update_profile(client: TestClient) -> None:
+    headers = admin_headers(client)
+    client.post(
+        "/api/users",
+        headers=headers,
+        json={
+            "username": "profile-member",
+            "display_name": "Profile Member",
+            "password": "secret123",
+            "role": "member",
+        },
+    )
+    login = client.post(
+        "/api/auth/login",
+        json={"username": "profile-member", "password": "secret123"},
+    )
+    member_headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+    response = client.patch(
+        "/api/users/me",
+        headers=member_headers,
+        json={
+            "display_name": "Updated Profile",
+            "avatar_url": "/uploads/images/avatar.webp",
+        },
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["username"] == "profile-member"
+    assert data["display_name"] == "Updated Profile"
+    assert data["avatar_url"] == "/uploads/images/avatar.webp"
+    assert data["role"] == "member"
+
+    me = client.get("/api/auth/me", headers=member_headers)
+    assert me.status_code == 200
+    assert me.json()["display_name"] == "Updated Profile"
+    assert me.json()["avatar_url"] == "/uploads/images/avatar.webp"
+
+
 def test_cannot_disable_or_demote_last_active_admin(client: TestClient) -> None:
     headers = admin_headers(client)
     users = client.get("/api/users", headers=headers).json()

@@ -47,6 +47,47 @@ def test_wrong_password_is_rejected(client: TestClient) -> None:
     assert response.status_code == 401
 
 
+def test_register_creates_active_member_and_returns_token(client: TestClient) -> None:
+    response = client.post(
+        "/api/auth/register",
+        json={
+            "username": "new-member",
+            "display_name": "New Member",
+            "password": "secret123",
+        },
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["access_token"]
+    assert data["token_type"] == "bearer"
+    assert data["user"]["username"] == "new-member"
+    assert data["user"]["display_name"] == "New Member"
+    assert data["user"]["role"] == "member"
+    assert data["user"]["is_active"] is True
+
+    me = client.get(
+        "/api/auth/me",
+        headers={"Authorization": f"Bearer {data['access_token']}"},
+    )
+    assert me.status_code == 200
+    assert me.json()["username"] == "new-member"
+
+
+def test_register_rejects_duplicate_username(client: TestClient) -> None:
+    payload = {
+        "username": "duplicate-member",
+        "display_name": "Duplicate Member",
+        "password": "secret123",
+    }
+    first = client.post("/api/auth/register", json=payload)
+    second = client.post("/api/auth/register", json=payload)
+
+    assert first.status_code == 200
+    assert second.status_code == 409
+    assert second.json()["detail"] == "Username already exists"
+
+
 def test_sentinel_secret_is_randomized(monkeypatch, tmp_path: Path) -> None:
     from app.config import get_settings
 
