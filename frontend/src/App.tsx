@@ -5,10 +5,11 @@ import TopBar from "./components/TopBar";
 import GoalsPage from "./pages/GoalsPage";
 import LoginPage from "./pages/LoginPage";
 import PartyInvitationsPage from "./pages/PartyInvitationsPage";
+import PersonalPage from "./pages/PersonalPage";
 import SportsCheckinsPage from "./pages/SportsCheckinsPage";
 import UserAdminPage from "./pages/UserAdminPage";
 import WorkspacePage from "./pages/WorkspacePage";
-import type { LoginRequest, LoginResponse, User } from "./api/types";
+import type { LoginRequest, LoginResponse, RegisterRequest, User } from "./api/types";
 
 type SessionState = "booting" | "logged_out" | "ready";
 type AppView = "dashboard" | "workspace" | "goals" | "sports" | "parties" | "checkins" | "shares" | "personal" | "users";
@@ -42,17 +43,28 @@ export default function App() {
     void hydrateCurrentUser();
   }, [hydrateCurrentUser]);
 
-  const handleLogin = async (credentials: LoginRequest) => {
-    const response = await api<LoginResponse>("/api/auth/login", {
-      method: "POST",
-      body: credentials as unknown as BodyInit,
-    });
-
+  const enterApp = (response: LoginResponse) => {
     setAuthToken(response.access_token);
     setCurrentUser(response.user);
     setActiveView("workspace");
     setSessionNotice(null);
     setSessionState("ready");
+  };
+
+  const handleLogin = async (credentials: LoginRequest) => {
+    const response = await api<LoginResponse>("/api/auth/login", {
+      method: "POST",
+      body: credentials as unknown as BodyInit,
+    });
+    enterApp(response);
+  };
+
+  const handleRegister = async (payload: RegisterRequest) => {
+    const response = await api<LoginResponse>("/api/auth/register", {
+      method: "POST",
+      body: payload as unknown as BodyInit,
+    });
+    enterApp(response);
   };
 
   const handleLogout = async () => {
@@ -63,7 +75,7 @@ export default function App() {
         await api("/api/auth/logout", { method: "POST" });
       }
     } catch {
-      // 即使后端登出接口暂时不可用，也应完成本地退出。
+      // Local logout should still complete if the backend logout endpoint is unavailable.
     } finally {
       setAuthToken(null);
       setCurrentUser(null);
@@ -104,7 +116,7 @@ export default function App() {
   }
 
   if (sessionState === "logged_out") {
-    return <LoginPage notice={sessionNotice} onSubmit={handleLogin} />;
+    return <LoginPage notice={sessionNotice} onSubmit={handleLogin} onRegister={handleRegister} />;
   }
 
   if (!currentUser) {
@@ -134,7 +146,7 @@ export default function App() {
         ) : activeView === "shares" ? (
           <div className="page"><section className="page-header"><h2>日常分享</h2></section></div>
         ) : activeView === "personal" ? (
-          <div className="page"><section className="page-header"><h2>个人</h2></section></div>
+          <PersonalPage currentUser={currentUser} onCurrentUserChange={handleCurrentUserChange} />
         ) : activeView === "users" && currentUser.role === "admin" ? (
           <UserAdminPage currentUser={currentUser} onCurrentUserChange={handleCurrentUserChange} />
         ) : (

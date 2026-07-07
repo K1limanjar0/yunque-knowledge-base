@@ -4,20 +4,23 @@ import { useEffect, useState, type FormEvent } from "react";
 import carouselImageOne from "../assets/login-carousel/wechat-card-1.webp";
 import carouselImageTwo from "../assets/login-carousel/wechat-card-2.webp";
 import carouselImageThree from "../assets/login-carousel/wechat-card-3.webp";
-import type { LoginRequest } from "../api/types";
+import type { LoginRequest, RegisterRequest } from "../api/types";
 import { getNextCarouselIndex } from "../utils/loginCarousel";
 
 interface LoginPageProps {
   notice?: string | null;
   onSubmit: (credentials: LoginRequest) => Promise<void>;
+  onRegister: (payload: RegisterRequest) => Promise<void>;
 }
+
+type AuthMode = "login" | "register";
 
 function getErrorMessage(error: unknown): string {
   if (error instanceof Error && error.message) {
     return error.message;
   }
 
-  return "当前无法登录，请稍后重试。";
+  return "请求未能完成，请稍后重试。";
 }
 
 const carouselSlides = [
@@ -38,8 +41,10 @@ const carouselSlides = [
   },
 ];
 
-export default function LoginPage({ notice, onSubmit }: LoginPageProps) {
+export default function LoginPage({ notice, onSubmit, onRegister }: LoginPageProps) {
+  const [mode, setMode] = useState<AuthMode>("login");
   const [username, setUsername] = useState("admin");
+  const [displayName, setDisplayName] = useState("");
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState<string | null>(notice ?? null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -63,11 +68,27 @@ export default function LoginPage({ notice, onSubmit }: LoginPageProps) {
     setErrorMessage(null);
 
     try {
-      await onSubmit({ username: username.trim(), password });
+      if (mode === "register") {
+        await onRegister({
+          username: username.trim(),
+          display_name: displayName.trim(),
+          password,
+        });
+      } else {
+        await onSubmit({ username: username.trim(), password });
+      }
     } catch (error) {
       setErrorMessage(getErrorMessage(error));
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const switchMode = (nextMode: AuthMode) => {
+    setMode(nextMode);
+    setErrorMessage(null);
+    if (nextMode === "register" && username === "admin") {
+      setUsername("");
     }
   };
 
@@ -114,7 +135,16 @@ export default function LoginPage({ notice, onSubmit }: LoginPageProps) {
           <div className="auth-panel__copy">
             <p className="eyebrow">本地团队知识库</p>
             <h1>云雀知识库</h1>
-            <p>登录后记录笔记、整理分组，并管理多人协作账号。</p>
+            <p>登录或注册后记录笔记、参与打卡、分享日常，并管理个人待办。</p>
+          </div>
+
+          <div className="segmented-control auth-mode-switch">
+            <button className={mode === "login" ? "is-active" : ""} type="button" onClick={() => switchMode("login")}>
+              登录
+            </button>
+            <button className={mode === "register" ? "is-active" : ""} type="button" onClick={() => switchMode("register")}>
+              注册
+            </button>
           </div>
 
           <form className="auth-form" onSubmit={handleSubmit}>
@@ -128,21 +158,42 @@ export default function LoginPage({ notice, onSubmit }: LoginPageProps) {
                   type="text"
                   value={username}
                   onChange={(event) => setUsername(event.target.value)}
+                  minLength={2}
+                  maxLength={40}
                   required
                 />
               </div>
             </label>
+
+            {mode === "register" ? (
+              <label>
+                <span>显示名称</span>
+                <div className="field">
+                  <UserRound size={16} />
+                  <input
+                    autoComplete="name"
+                    name="display_name"
+                    type="text"
+                    value={displayName}
+                    onChange={(event) => setDisplayName(event.target.value)}
+                    maxLength={80}
+                    required
+                  />
+                </div>
+              </label>
+            ) : null}
 
             <label>
               <span>密码</span>
               <div className="field">
                 <LockKeyhole size={16} />
                 <input
-                  autoComplete="current-password"
+                  autoComplete={mode === "register" ? "new-password" : "current-password"}
                   name="password"
                   type="password"
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
+                  minLength={6}
                   required
                 />
               </div>
@@ -156,7 +207,7 @@ export default function LoginPage({ notice, onSubmit }: LoginPageProps) {
 
             <button className="primary-button primary-button--wide" type="submit" disabled={isSubmitting}>
               <BookOpenText size={16} />
-              <span>{isSubmitting ? "正在登录..." : "登录"}</span>
+              <span>{isSubmitting ? "正在提交..." : mode === "register" ? "注册并进入" : "登录"}</span>
             </button>
           </form>
         </div>
