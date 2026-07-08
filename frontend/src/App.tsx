@@ -20,8 +20,9 @@ type AppView = "dashboard" | "workspace" | "goals" | "sports" | "parties" | "che
 export default function App() {
   const [sessionState, setSessionState] = useState<SessionState>("booting");
   const [currentUser, setCurrentUser] = useState<User | null>(null);
-  const [activeView, setActiveView] = useState<AppView>("workspace");
+  const [activeView, setActiveView] = useState<AppView>("dashboard");
   const [requestedPageId, setRequestedPageId] = useState<number | null>(null);
+  const [requestedKnowledgeBaseId, setRequestedKnowledgeBaseId] = useState<number | null>(null);
   const [sessionNotice, setSessionNotice] = useState<string | null>(null);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
@@ -50,7 +51,7 @@ export default function App() {
   const enterApp = (response: LoginResponse) => {
     setAuthToken(response.access_token);
     setCurrentUser(response.user);
-    setActiveView("workspace");
+    setActiveView("dashboard");
     setSessionNotice(null);
     setSessionState("ready");
   };
@@ -105,7 +106,8 @@ export default function App() {
     setActiveView(view);
   };
 
-  const openDashboardPage = (pageId: number) => {
+  const openDashboardPage = (pageId: number, knowledgeBaseId: number) => {
+    setRequestedKnowledgeBaseId(knowledgeBaseId);
     setRequestedPageId(pageId);
     setActiveView("workspace");
   };
@@ -143,7 +145,7 @@ export default function App() {
       />
       <main className={`workspace-main${activeView === "workspace" ? " workspace-main--document" : ""}`}>
         {activeView === "dashboard" ? (
-          <DashboardPage onOpenPage={openDashboardPage} />
+          <DashboardPage onOpenPage={openDashboardPage} onNavigate={handleNavigate} />
         ) : activeView === "goals" ? (
           <GoalsPage currentUser={currentUser} />
         ) : activeView === "sports" ? (
@@ -159,7 +161,15 @@ export default function App() {
         ) : activeView === "users" && currentUser.role === "admin" ? (
           <UserAdminPage currentUser={currentUser} onCurrentUserChange={handleCurrentUserChange} />
         ) : (
-          <WorkspacePage currentUser={currentUser} requestedPageId={requestedPageId} onRequestedPageConsumed={() => setRequestedPageId(null)} />
+          <WorkspacePage
+            currentUser={currentUser}
+            requestedPageId={requestedPageId}
+            requestedKnowledgeBaseId={requestedKnowledgeBaseId}
+            onRequestedPageConsumed={() => {
+              setRequestedPageId(null);
+              setRequestedKnowledgeBaseId(null);
+            }}
+          />
         )}
       </main>
     </div>

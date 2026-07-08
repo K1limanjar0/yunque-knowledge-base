@@ -10,6 +10,7 @@ import {
   Shield,
   TableProperties,
   UserRound,
+  ExternalLink,
 } from "lucide-react";
 
 import type { User } from "../api/types";
@@ -124,6 +125,15 @@ export default function TopBar({
             <span>用户管理</span>
           </button>
         ) : null}
+        <a
+          href="https://k1limanjar0.github.io/202guwang/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="toolbar-button topbar-external-link"
+        >
+          <ExternalLink size={16} />
+          <span>股王大赛</span>
+        </a>
       </nav>
 
       <div className="topbar__session">

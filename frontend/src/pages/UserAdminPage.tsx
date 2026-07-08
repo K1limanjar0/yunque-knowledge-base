@@ -1,4 +1,4 @@
-import { KeyRound, Pencil, Plus, RefreshCcw, Save, ShieldAlert, UserRoundCheck } from "lucide-react";
+import { KeyRound, Pencil, Plus, RefreshCcw, Save, ShieldAlert, Trash2, UserRoundCheck } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 
 import { api } from "../api/client";
@@ -157,6 +157,26 @@ export default function UserAdminPage({ currentUser, onCurrentUserChange }: User
       });
       setUsers((current) => current.map((entry) => (entry.id === user.id ? updatedUser : entry)));
       setPageNotice(`“${updatedUser.username}”已${updatedUser.is_active ? "启用" : "停用"}。`);
+    } catch (error) {
+      setPageError(getErrorMessage(error));
+    } finally {
+      setPendingAction(null);
+    }
+  };
+
+  const handleDeleteUser = async (user: User) => {
+    if (!window.confirm(`确定删除用户”${user.username}”吗？此操作不可恢复。`)) {
+      return;
+    }
+
+    setPendingAction(`delete-${user.id}`);
+    setPageError(null);
+    setPageNotice(null);
+
+    try {
+      await api(`/api/users/${user.id}`, { method: "DELETE" });
+      setUsers((current) => current.filter((entry) => entry.id !== user.id));
+      setPageNotice(`"${user.username}"已删除。`);
     } catch (error) {
       setPageError(getErrorMessage(error));
     } finally {
@@ -401,6 +421,15 @@ export default function UserAdminPage({ currentUser, onCurrentUserChange }: User
                                 disabled={isSelf || pendingAction === `toggle-${user.id}`}
                               >
                                 {user.is_active ? "停用" : "启用"}
+                              </button>
+                              <button
+                                className="tertiary-button"
+                                type="button"
+                                onClick={() => void handleDeleteUser(user)}
+                                disabled={isSelf || pendingAction === `delete-${user.id}`}
+                              >
+                                <Trash2 size={16} />
+                                <span>删除</span>
                               </button>
                             </>
                           )}

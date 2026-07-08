@@ -16,10 +16,16 @@ import { findPagePath, flattenPageTree, isDescendantPage } from "../utils/pageTr
 interface WorkspacePageProps {
   currentUser: User;
   requestedPageId?: number | null;
+  requestedKnowledgeBaseId?: number | null;
   onRequestedPageConsumed?: () => void;
 }
 
-export default function WorkspacePage({ currentUser, requestedPageId = null, onRequestedPageConsumed }: WorkspacePageProps) {
+export default function WorkspacePage({
+  currentUser,
+  requestedPageId = null,
+  requestedKnowledgeBaseId = null,
+  onRequestedPageConsumed,
+}: WorkspacePageProps) {
   const pageTree = usePageTree();
   const [selectedPageId, setSelectedPageId] = useState<number | null>(null);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
@@ -34,10 +40,55 @@ export default function WorkspacePage({ currentUser, requestedPageId = null, onR
     [pageTree.tree, selectedPageId],
   );
 
+  // 当有页面跳转请求时，先切换对应的知识库再设置页面 ID
   useEffect(() => {
-    if (requestedPageId !== null) {
+    if (requestedPageId === null || requestedKnowledgeBaseId === null) {
+      return;
+    }
+
+    if (pageTree.selectedKnowledgeBaseId === requestedKnowledgeBaseId) {
       setSelectedPageId(requestedPageId);
       onRequestedPageConsumed?.();
+      return;
+    }
+
+    pageTree.setSelectedKnowledgeBaseId(requestedKnowledgeBaseId);
+    setSelectedPageId(null);
+  }, [
+    pageTree.selectedKnowledgeBaseId,
+    pageTree.setSelectedKnowledgeBaseId,
+    requestedKnowledgeBaseId,
+    requestedPageId,
+    onRequestedPageConsumed,
+  ]);
+
+  // 知识库树加载完成后，设置请求的页面 ID
+  useEffect(() => {
+    if (requestedPageId === null || requestedKnowledgeBaseId === null) {
+      return;
+    }
+
+    if (pageTree.selectedKnowledgeBaseId !== requestedKnowledgeBaseId) {
+      return;
+    }
+
+    if (pageTree.isLoadingTree) {
+      return;
+    }
+
+    setSelectedPageId(requestedPageId);
+    onRequestedPageConsumed?.();
+  }, [
+    pageTree.isLoadingTree,
+    pageTree.selectedKnowledgeBaseId,
+    requestedKnowledgeBaseId,
+    requestedPageId,
+    onRequestedPageConsumed,
+  ]);
+
+  // 无跳转请求时的默认页面选择
+  useEffect(() => {
+    if (requestedPageId !== null) {
       return;
     }
 
@@ -47,7 +98,7 @@ export default function WorkspacePage({ currentUser, requestedPageId = null, onR
 
     const recentPage = pageTree.recentPages.find((page) => flatPages.some((item) => item.id === page.id));
     setSelectedPageId(recentPage?.id ?? flatPages[0]?.id ?? null);
-  }, [flatPages, onRequestedPageConsumed, pageTree.recentPages, requestedPageId, selectedPageId]);
+  }, [flatPages, pageTree.recentPages, requestedPageId, selectedPageId]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
